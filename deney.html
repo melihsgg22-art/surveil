@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUR.VEİL</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: 'Courier New', monospace; min-height: 100vh; }
+
+/* ── SCREENS ── */
+.screen { display: none; min-height: 100vh; align-items: center; justify-content: center; padding: 2rem; flex-direction: column; }
+.screen.on { display: flex; }
+.dark { background: #080808; color: #d0d0d0; }
+.light { background: #f5f5f1; color: #111; }
+
+/* ── TYPOGRAPHY ── */
+.label-sm { font-size: 10px; letter-spacing: 0.35em; text-transform: uppercase; }
+.brand { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; color: #e0e0e0; margin-bottom: 3rem; }
+.brand em { color: #c0392b; font-style: normal; }
+
+/* ── BUTTONS ── */
+.btn { padding: 0.75rem 2rem; border: 1px solid #2a2a2a; background: transparent; color: #888; font-family: 'Courier New', monospace; font-size: 11px; letter-spacing: 0.15em; cursor: pointer; text-transform: uppercase; transition: all 0.18s; }
+.btn:hover { border-color: #555; color: #e0e0e0; background: #111; }
+.btn.red { border-color: #5a1515; color: #c0392b; }
+.btn.red:hover { background: #130808; border-color: #c0392b; }
+.btn.blue { border-color: #0d2a40; color: #3498db; }
+.btn.blue:hover { background: #040d17; border-color: #3498db; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-row { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+
+/* ── FORM BOX ── */
+.box { border: 1px solid #181818; padding: 2rem; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 1rem; align-items: center; }
+.field { width: 100%; background: #0d0d0d; border: 1px solid #1e1e1e; color: #e0e0e0; font-family: 'Courier New', monospace; font-size: 14px; padding: 0.65rem 0.9rem; outline: none; }
+.field:focus { border-color: #333; }
+.err { font-size: 11px; color: #c0392b; letter-spacing: 0.1em; min-height: 16px; text-align: center; }
+.back-btn { font-family: 'Courier New', monospace; font-size: 10px; letter-spacing: 0.2em; color: #444; text-transform: uppercase; cursor: pointer; border: none; background: none; margin-top: 0.5rem; }
+.back-btn:hover { color: #888; }
+
+/* ── WARNING SCREEN ── */
+.warn-card { max-width: 520px; width: 100%; background: #fff; border: 2px solid #e8e8e0; padding: 0; overflow: hidden; }
+.warn-top { background: #1a1a1a; padding: 1.8rem 2.5rem; text-align: center; }
+.warn-top-label { font-size: 10px; letter-spacing: 0.4em; color: #666; margin-bottom: 0.6rem; }
+.warn-top-title { font-size: 20px; color: #e0e0e0; font-weight: 600; }
+.warn-body { padding: 2.5rem; }
+.warn-notice { background: #fff8e1; border-left: 3px solid #f0a500; padding: 1rem 1.2rem; margin-bottom: 2rem; }
+.warn-notice-title { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #7a5800; margin-bottom: 0.4rem; font-weight: 700; }
+.warn-notice-text { font-size: 12px; color: #5a4000; line-height: 1.9; }
+.warn-list { list-style: none; margin-bottom: 2rem; display: flex; flex-direction: column; gap: 0.7rem; }
+.warn-list li { display: flex; align-items: flex-start; gap: 0.7rem; font-size: 12px; color: #444; line-height: 1.6; }
+.warn-list li::before { content: "→"; color: #c0392b; flex-shrink: 0; margin-top: 1px; }
+.warn-actions { display: flex; gap: 0.8rem; }
+.warn-accept { flex: 1; padding: 0.9rem; background: #1a1a1a; color: #f5f5f1; border: none; font-family: 'Courier New', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+.warn-accept:hover { background: #333; }
+.warn-decline { flex: 1; padding: 0.9rem; background: transparent; color: #aaa; border: 1px solid #ddd; font-family: 'Courier New', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+.warn-decline:hover { border-color: #aaa; color: #555; }
+
+/* ── USER ACTIVE ── */
+.user-active-card { max-width: 480px; width: 100%; background: #fff; border: 1px solid #e5e5df; padding: 3rem 2.5rem; text-align: center; }
+.ua-label { font-size: 10px; letter-spacing: 0.35em; color: #bbb; text-transform: uppercase; display: block; margin-bottom: 2rem; }
+.ua-heading { font-family: Georgia, serif; font-size: 22px; font-weight: 400; color: #111; margin-bottom: 1rem; }
+.code-box { margin-top: 2rem; padding: 1.2rem; background: #f0f0ec; border: 1px solid #e0e0d8; }
+.code-lbl { font-size: 10px; letter-spacing: 0.25em; color: #aaa; text-transform: uppercase; margin-bottom: 0.5rem; }
+.code-val { font-size: 22px; font-family: 'Courier New', monospace; color: #111; font-weight: 700; letter-spacing: 0.15em; word-break: break-all; }
+.ua-status { font-size: 11px; color: #aaa; margin-top: 1.2rem; letter-spacing: 0.1em; min-height: 18px; }
+.ua-status.ok { color: #2e7d32; }
+.ua-status.err { color: #c0392b; }
+.ua-back { font-family: 'Courier New', monospace; font-size: 10px; letter-spacing: 0.2em; color: #ccc; text-transform: uppercase; cursor: pointer; border: none; background: none; margin-top: 2rem; }
+.ua-back:hover { color: #777; }
+
+/* ── DECLINED ── */
+.declined-card { max-width: 400px; width: 100%; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1.2rem; }
+.declined-icon { font-size: 36px; color: #ccc; }
+.declined-title { font-family: Georgia, serif; font-size: 20px; font-weight: 400; color: #333; }
+.declined-sub { font-size: 12px; color: #999; line-height: 1.9; }
+
+/* ── MOD PANEL ── */
+.mod-wrap { width: 100%; max-width: 900px; display: flex; flex-direction: column; }
+.mod-topbar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid #161616; margin-bottom: 1.5rem; }
+.mod-brand-txt { font-size: 10px; letter-spacing: 0.35em; color: #444; text-transform: uppercase; }
+.live-badge { display: flex; align-items: center; gap: 7px; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #333; flex-shrink: 0; }
+.dot.live { background: #c0392b; animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.live-txt { color: #444; }
+.live-txt.live { color: #c0392b; }
+
+.video-wrap { width: 100%; background: #040404; border: 1px solid #161616; aspect-ratio: 16/9; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.no-sig-box { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.no-sig-txt { font-size: 10px; letter-spacing: 0.4em; color: #252525; text-transform: uppercase; }
+.scan-line { position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: linear-gradient(transparent, rgba(255,255,255,0.04), transparent); animation: scandown 4s linear infinite; pointer-events: none; }
+@keyframes scandown { from{top:-3px} to{top:100%} }
+#mod-video { display: none; width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+#mod-video.on { display: block; }
+.cam-corner { position: absolute; font-size: 10px; color: #252525; letter-spacing: 0.15em; }
+.cam-corner.bl { bottom: 10px; left: 12px; }
+.cam-corner.br { bottom: 10px; right: 12px; }
+
+.mod-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 0.8rem; }
+.mod-meta { font-size: 10px; color: #2a2a2a; letter-spacing: 0.15em; }
+
+/* ── CONNECT HINT ── */
+.conn-hint { font-size: 11px; color: #555; letter-spacing: 0.1em; line-height: 2; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- ══ LANDING ══ -->
+<div class="screen dark on" id="s-land">
+  <p class="label-sm" style="color:#444;margin-bottom:0.4rem;">Erişim Noktası</p>
+  <p class="brand">SUR<em>.</em>VEİL</p>
+  <div class="btn-row">
+    <button class="btn red" onclick="goModLogin()">Moderatör Girişi</button>
+    <button class="btn blue" onclick="goWarn()">Kullanıcı Bağlantısı</button>
+  </div>
+</div>
+
+<!-- ══ UYARI (izin) ══ -->
+<div class="screen light" id="s-warn">
+  <div class="warn-card">
+    <div class="warn-top">
+      <p class="warn-top-label">SUR.VEİL — Kamera İzni</p>
+      <p class="warn-top-title">Devam etmeden önce okuyun</p>
+    </div>
+    <div class="warn-body">
+      <div class="warn-notice">
+        <p class="warn-notice-title">⚠ Dikkat</p>
+        <p class="warn-notice-text">
+          Bu bağlantıya tıklayarak kamera erişimine onay veriyorsunuz.<br>
+          Görüntünüz yetkili moderatör tarafından <strong>canlı olarak izlenecektir.</strong>
+        </p>
+      </div>
+      <ul class="warn-list">
+        <li>Kameranız açılacak ve görüntünüz iletilecektir</li>
+        <li>Ses kaydı yapılmayacaktır</li>
+        <li>Yayını istediğiniz zaman sonlandırabilirsiniz</li>
+        <li>İzin vermek istemiyorsanız "Reddet" butonuna basın</li>
+      </ul>
+      <div class="warn-actions">
+        <button class="warn-decline" onclick="goDeclined()">Reddet</button>
+        <button class="warn-accept" onclick="startUserFlow()">Kabul Et ve Devam Et</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ USER AKTİF ══ -->
+<div class="screen light" id="s-user">
+  <div class="user-active-card">
+    <span class="ua-label">SUR.VEİL — Kullanıcı Portalı</span>
+    <h1 class="ua-heading">Kameranız bağlanıyor...</h1>
+    <div class="code-box" id="code-box" style="display:none;">
+      <p class="code-lbl">Bağlantı Kodunuz</p>
+      <p class="code-val" id="user-code">—</p>
+      <p style="font-size:11px;color:#aaa;margin-top:0.5rem;">Bu kodu moderatöre iletiniz</p>
+    </div>
+    <p class="ua-status" id="ua-status">Kamera erişimi isteniyor...</p>
+    <button class="ua-back" onclick="stopUserAndGoLand()">← Bağlantıyı Kes ve Çık</button>
+  </div>
+</div>
+
+<!-- ══ REDDEDİLDİ ══ -->
+<div class="screen light" id="s-declined">
+  <div class="declined-card">
+    <p class="declined-icon">✕</p>
+    <p class="declined-title">Erişim Reddedildi</p>
+    <p class="declined-sub">Kamera erişimine izin vermediniz.<br>Sayfayı güvenle kapatabilirsiniz.</p>
+    <button class="btn" style="margin-top:1rem;border-color:#ccc;color:#888;" onclick="goLand()">Ana Sayfaya Dön</button>
+  </div>
+</div>
+
+<!-- ══ MOD LOGIN ══ -->
+<div class="screen dark" id="s-mod-login">
+  <div class="box">
+    <p class="label-sm" style="color:#444;">Moderatör Doğrulama</p>
+    <input class="field" type="password" id="pw-input" placeholder="Şifre giriniz"
+      onkeydown="if(event.key==='Enter')checkPw()" />
+    <p class="err" id="pw-err"></p>
+    <button class="btn red" onclick="checkPw()">Giriş Yap</button>
+    <button class="back-btn" onclick="goLand()">← Geri</button>
+  </div>
+</div>
+
+<!-- ══ MOD CONNECT ══ -->
+<div class="screen dark" id="s-mod-connect">
+  <div class="box">
+    <p class="label-sm" style="color:#444;">Kullanıcı Bağlantı Kodu</p>
+    <p class="conn-hint">Kullanıcının ekranındaki bağlantı kodunu girin</p>
+    <input class="field" type="text" id="code-input" placeholder="Örn: a3b8c2d1"
+      onkeydown="if(event.key==='Enter')connectToUser()" />
+    <p class="err" id="conn-err"></p>
+    <button class="btn red" onclick="connectToUser()">Bağlan</button>
+    <button class="back-btn" onclick="goLand()">← Çıkış</button>
+  </div>
+</div>
+
+<!-- ══ MOD PANEL ══ -->
+<div class="screen dark" id="s-mod-panel">
+  <div class="mod-wrap">
+    <div class="mod-topbar">
+      <span class="mod-brand-txt">SUR.VEİL — Moderatör Paneli</span>
+      <div class="live-badge">
+        <div class="dot" id="status-dot"></div>
+        <span class="live-txt" id="status-txt">Bekleniyor</span>
+      </div>
+    </div>
+
+    <div class="video-wrap">
+      <div class="scan-line"></div>
+      <div class="no-sig-box" id="no-sig">
+        <svg width="40" height="40" fill="none" stroke="#2a2a2a" stroke-width="1.2" viewBox="0 0 24 24">
+          <rect x="2" y="7" width="20" height="13" rx="1"/>
+          <path d="M16 7V5a2 2 0 0 0-4 0v2"/>
+          <circle cx="12" cy="13.5" r="2"/>
+        </svg>
+        <p class="no-sig-txt">Sinyal Bekleniyor</p>
+      </div>
+      <video id="mod-video" autoplay playsinline></video>
+      <span class="cam-corner bl" id="cam-time">--:--:--</span>
+      <span class="cam-corner br">CAM-01 / LIVE</span>
+    </div>
+
+    <div class="mod-footer">
+      <span class="mod-meta" id="mod-meta"></span>
+      <button class="back-btn" style="margin-top:0;" onclick="disconnectMod()">Bağlantıyı Kes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ─── STATE ─── */
+let userPeer = null, modPeer = null;
+let userStream = null, modCall = null;
+let clockTimer = null;
+
+/* ─── SCREEN ROUTER ─── */
+const ALL = ['s-land','s-warn','s-user','s-declined','s-mod-login','s-mod-connect','s-mod-panel'];
+function show(id) {
+  ALL.forEach(s => document.getElementById(s).classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+
+/* ─── NAV ─── */
+function goLand()     { cleanupAll(); show('s-land'); }
+function goWarn()     { show('s-warn'); }
+function goDeclined() { show('s-declined'); }
+function goModLogin() {
+  document.getElementById('pw-input').value = '';
+  document.getElementById('pw-err').textContent = '';
+  show('s-mod-login');
+  setTimeout(() => document.getElementById('pw-input').focus(), 80);
+}
+
+/* ─── PASSWORD ─── */
+function checkPw() {
+  if (document.getElementById('pw-input').value === '123') {
+    document.getElementById('conn-err').textContent = '';
+    document.getElementById('code-input').value = '';
+    show('s-mod-connect');
+    initModPeer();
+  } else {
+    document.getElementById('pw-err').textContent = 'Hatalı şifre.';
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-input').focus();
+  }
+}
+
+/* ─── USER FLOW ─── */
+async function startUserFlow() {
+  show('s-user');
+  const status = document.getElementById('ua-status');
+  try {
+    userStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+    });
+    status.textContent = 'Kamera açıldı. Bağlantı kodu oluşturuluyor...';
+    initUserPeer();
+  } catch(e) {
+    status.textContent = 'Kamera açılamadı: ' + e.message;
+    status.className = 'ua-status err';
+  }
+}
+
+function initUserPeer() {
+  if (userPeer && !userPeer.destroyed) userPeer.destroy();
+  userPeer = new Peer();
+
+  userPeer.on('open', id => {
+    document.getElementById('user-code').textContent = id;
+    document.getElementById('code-box').style.display = 'block';
+    document.getElementById('ua-status').textContent = 'Moderatörün bağlanması bekleniyor...';
+    document.getElementById('ua-status').className = 'ua-status';
+  });
+
+  userPeer.on('call', call => {
+    call.answer(userStream);
+    document.getElementById('ua-status').textContent = 'Bağlandı — görüntünüz iletiliyor.';
+    document.getElementById('ua-status').className = 'ua-status ok';
+    call.on('close', () => {
+      document.getElementById('ua-status').textContent = 'Moderatör bağlantısı kesildi.';
+      document.getElementById('ua-status').className = 'ua-status err';
+    });
+  });
+
+  userPeer.on('error', e => {
+    document.getElementById('ua-status').textContent = 'Hata: ' + e.type;
+    document.getElementById('ua-status').className = 'ua-status err';
+  });
+}
+
+function stopUserAndGoLand() { cleanupAll(); show('s-land'); }
+
+/* ─── MOD FLOW ─── */
+function initModPeer() {
+  if (modPeer && !modPeer.destroyed) modPeer.destroy();
+  modPeer = new Peer();
+  modPeer.on('error', e => {
+    document.getElementById('conn-err').textContent = 'Hata: ' + e.type;
+  });
+}
+
+function connectToUser() {
+  const code = document.getElementById('code-input').value.trim();
+  if (!code) { document.getElementById('conn-err').textContent = 'Kod boş olamaz.'; return; }
+  document.getElementById('conn-err').textContent = 'Bağlanıyor...';
+
+  if (!modPeer || modPeer.destroyed) initModPeer();
+
+  function doCall() {
+    modCall = modPeer.call(code, new MediaStream());
+    if (!modCall) { document.getElementById('conn-err').textContent = 'Çağrı başlatılamadı.'; return; }
+
+    modCall.on('stream', remote => {
+      const v = document.getElementById('mod-video');
+      v.srcObject = remote;
+      v.classList.add('on');
+      document.getElementById('no-sig').style.display = 'none';
+      document.getElementById('status-dot').classList.add('live');
+      document.getElementById('status-txt').textContent = 'Canlı';
+      document.getElementById('status-txt').classList.add('live');
+      document.getElementById('mod-meta').textContent = 'KOD: ' + code;
+      startClock();
+      show('s-mod-panel');
+    });
+
+    modCall.on('close', setModOffline);
+    modCall.on('error', () => setModOffline());
+
+    setTimeout(() => {
+      if (!modCall.open) document.getElementById('conn-err').textContent = 'Kullanıcıya ulaşılamadı. Kod doğru mu?';
+    }, 9000);
+  }
+
+  modPeer.open ? doCall() : modPeer.on('open', doCall);
+}
+
+function setModOffline() {
+  const v = document.getElementById('mod-video');
+  v.srcObject = null; v.classList.remove('on');
+  document.getElementById('no-sig').style.display = 'flex';
+  document.getElementById('status-dot').classList.remove('live');
+  document.getElementById('status-txt').textContent = 'Bağlantı Kesildi';
+  document.getElementById('status-txt').classList.remove('live');
+  stopClock();
+}
+
+function disconnectMod() { cleanupAll(); show('s-land'); }
+
+/* ─── CLEANUP ─── */
+function cleanupAll() {
+  if (userStream) { userStream.getTracks().forEach(t => t.stop()); userStream = null; }
+  if (modCall) { modCall.close(); modCall = null; }
+  if (userPeer && !userPeer.destroyed) { userPeer.destroy(); userPeer = null; }
+  if (modPeer && !modPeer.destroyed) { modPeer.destroy(); modPeer = null; }
+  stopClock();
+  // reset user screen
+  document.getElementById('ua-status').textContent = 'Kamera erişimi isteniyor...';
+  document.getElementById('ua-status').className = 'ua-status';
+  document.getElementById('code-box').style.display = 'none';
+  document.getElementById('user-code').textContent = '—';
+  setModOffline();
+}
+
+/* ─── CLOCK ─── */
+function startClock() {
+  stopClock();
+  function tick() {
+    document.getElementById('cam-time').textContent =
+      new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }
+  tick(); clockTimer = setInterval(tick, 1000);
+}
+function stopClock() { if(clockTimer){clearInterval(clockTimer);clockTimer=null;} }
+
+/* ─── URL PARAM: ?user → direkt uyarı sayfası ─── */
+if (new URLSearchParams(location.search).get('user') !== null) goWarn();
+</script>
+</body>
+</html>
